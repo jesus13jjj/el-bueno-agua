@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plataforma AguaComunidad</title>
+  <meta name="theme-color" content="#0ea5e9">
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; scroll-behavior: smooth; }
+    body { color: #fff; background-color: #002b36; overflow-x: hidden; }
+
+    /* HEADER */
+    header {
+      position: fixed; top: 0; left: 0; width: 100%;
+      background: rgba(0,43,54,0.8); backdrop-filter: blur(8px);
+      padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; z-index: 1000;
+    }
+    .logo { font-size: 1.5rem; font-weight: bold; color: #00bcd4; }
+    nav ul { display: flex; list-style: none; gap: 30px; }
+    nav a { color: #fff; text-decoration: none; transition: .3s; }
+    nav a:hover { color: #00bcd4; }
+
+    /* HERO */
+    .hero {
+      height: 100vh;
+      background: url('https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=1600&q=80') no-repeat center center/cover;
+      display: flex; align-items: center; justify-content: space-between; padding: 100px 60px;
+    }
+    .hero-content {
+      max-width: 600px; background: rgba(0,43,54,0.6); padding: 30px; border-radius: 16px;
+    }
+    .hero-content h1 { font-size: 3rem; margin-bottom: 20px; line-height: 1.2; }
+    .hero-content h1 span { color: #00bcd4; }
+    .hero-content p { font-size: 1.1rem; line-height: 1.6; margin-bottom: 25px; }
+    .hero-content a { display: inline-block; background: #00bcd4; color: #fff; padding: 12px 28px; border-radius: 30px; text-decoration: none; font-weight: 500; }
+
+    /* LOGIN PANEL */
+    .login-form {
+      width: 380px; background: rgba(0,43,54,0.85); padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .login-form h2 { color: #00bcd4; margin-bottom: 10px; font-size: 1.8rem; }
+    label { margin-bottom: 5px; display: block; font-weight: 500; }
+    input { width: 100%; margin-bottom: 15px; padding: 10px; border-radius: 8px; border: none; outline: none; font-size: 1rem; }
+    button { background: #00bcd4; border: none; color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 1rem; cursor: pointer; transition: .3s; }
+    button:hover { background: #0097a7; }
+
+    .extra { text-align: center; margin-top: 12px; font-size: 0.95rem; }
+    .extra a { color: #00bcd4; text-decoration: none; }
+    .extra a:hover { text-decoration: underline; }
+
+    /* INFO (lado izquierdo en layout original) */
+    .login-container { display: none; } /* ocultado en esta versión porque usamos layout de landing */
+    .info-box {
+      display: none;
+    }
+
+    /* SECCIONES */
+    section { padding: 100px 60px; }
+    #proyectos, #noticias { text-align: center; }
+    #proyectos h2, #noticias h2, #contacto h2 { color: #00bcd4; margin-bottom: 40px; font-size: 2rem; }
+
+    .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
+    .card { background: rgba(0,43,54,0.9); border-radius: 16px; padding: 20px; width: 300px; text-align: left; box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+    .card img { width: 100%; border-radius: 12px; margin-bottom: 15px; }
+    .card h3 { color: #00bcd4; margin-bottom: 10px; }
+    .card p { font-size: 0.95rem; line-height: 1.5; margin-bottom: 15px; }
+
+    .news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px,1fr)); gap: 30px; }
+    .news-item { background: rgba(0,43,54,0.85); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+    .news-item img { width: 100%; height: 200px; object-fit: cover; }
+    .news-item div { padding: 20px; }
+
+    /* CONTACTO */
+    #contacto { background: #01313f; text-align: center; }
+    form.contact-form { max-width: 500px; margin: auto; background: rgba(0,43,54,0.8); padding: 30px; border-radius: 16px; }
+    form.contact-form input, form.contact-form textarea { width: 100%; margin-bottom: 15px; padding: 10px; border-radius: 8px; border: none; outline: none; font-size: 1rem; }
+
+    footer { text-align: center; padding: 20px; background: #001f27; font-size: 0.9rem; }
+
+    @media (max-width:900px) {
+      .hero { flex-direction: column; text-align: center; padding: 120px 24px; }
+      .login-form { margin-top: 24px; width: 100%; max-width: 420px; }
+      section { padding: 70px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="logo">💧 AguaComunidad</div>
+    <nav>
+      <ul>
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#proyectos">Proyectos</a></li>
+        <li><a href="#noticias">Noticias</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- HERO (inicio) + LOGIN -->
+  <section class="hero" id="inicio">
+    <div class="hero-content">
+      <h1>Gestiona <span>el agua</span> de tu comunidad</h1>
+      <p>Monitorea, reporta incidencias y participa activamente en la gestión de los recursos hídricos locales. ¡Contribuye al cuidado del agua desde tu hogar!</p>
+      
+      <div style="margin-top: 40px; text-align: left;">
+      <p style="font-size: 1rem; margin-bottom: 8px;">✔ Visualiza datos en tiempo real</p>
+      <p style="font-size: 1rem; margin-bottom: 8px;">✔ Reporta incidencias</p>
+      <p style="font-size: 1rem; margin-bottom: 8px;">✔ Participa en decisiones</p>
+    </div>
+
+      <a href="#proyectos">Ver proyectos</a>
+    </div>
+
+    <div class="login-form" aria-labelledby="login-title">
+      <h2 id="login-title">Iniciar sesión</h2>
+      <p style="margin-bottom:12px;">Accede con tu cuenta para gestionar el agua en tu comunidad</p>
+
+      <form id="loginForm">
+        <label for="identifier">Correo o teléfono</label>
+        <input type="text" id="identifier" placeholder="ejemplo@correo.com" required>
+
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" placeholder="Tu contraseña" required>
+
+        <button type="submit">Entrar</button>
+      </form>
+
+      <div class="extra" style="margin-top:14px;">
+        <p><a href="#" id="forgotPass">¿Olvidaste tu contraseña?</a></p>
+        <p>¿No tienes cuenta? <a href="#" id="openRegister">Regístrate</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROYECTOS -->
+  <section id="proyectos">
+    <h2>Proyectos de Gestión del Agua</h2>
+    <div class="cards">
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80" alt="Río Limpio">
+        <h3>💧 Río Limpio</h3>
+        <p>Campaña comunitaria para limpiar y proteger el río local, con participación ciudadana.</p>
+        <button class="project-btn" data-title="Río Limpio">Ver más</button>
+      </div>
+
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1583508915901-b5f84c1dcde1?auto=format&fit=crop&w=800&q=80" alt="Medidores Inteligentes">
+        <h3>📊 Medidores Inteligentes</h3>
+        <p>Implementación de sensores IoT para medir el consumo y detectar fugas en tiempo real.</p>
+        <button class="project-btn" data-title="Medidores Inteligentes">Detalles</button>
+      </div>
+
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=80" alt="Escuelas Verdes">
+        <h3>🌱 Escuelas Verdes</h3>
+        <p>Programa educativo para enseñar a estudiantes sobre el uso responsable del agua.</p>
+        <button class="project-btn" data-title="Escuelas Verdes">Leer más</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- NOTICIAS -->
+  <section id="noticias">
+    <h2>Últimas Noticias</h2>
+    <div class="news-grid">
+      <div class="news-item">
+        <img src= "https://media.telemetro.com/p/a52391e98c3e92edb5d9d7162fbac39e/adjuntos/311/imagenes/017/988/0017988165/855x0/smart/aguas-residuales-30ago22.jpeg" alt="Planta de tratamiento inaugurada">
+        <div>
+          <h3>Planta de tratamiento inaugurada</h3>
+          <p>La nueva planta de tratamiento de agua beneficiará a más de 5,000 hogares.</p>
+          <button class="news-btn" data-title="Planta de tratamiento inaugurada">Leer más</button>
+        </div>
+      </div>
+
+      <div class="news-item">
+        <img src="https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=800&q=80" alt="Reducción consumo">
+        <div>
+          <h3>Reducción del consumo en 15%</h3>
+          <p>Gracias a las campañas de concientización, la comunidad logró reducir el gasto de agua.</p>
+          <button class="news-btn" data-title="Reducción del consumo en 15%">Ver noticia</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto">
+    <h2>Contacto</h2>
+    <form class="contact-form" id="contactForm">
+      <input type="text" id="contact-name" placeholder="Tu nombre" required>
+      <input type="email" id="contact-email" placeholder="Tu correo" required>
+      <textarea id="contact-msg" rows="4" placeholder="Escribe tu mensaje..." required></textarea>
+      <button type="submit">Enviar mensaje</button>
+    </form>
+  </section>
+
+  <footer>
+    <p>© 2025 AguaComunidad — Todos los derechos reservados</p>
+  </footer>
+
+  <script>
+    // API base (ajusta si tu backend está en otra URL)
+    const API = 'http://localhost:3001';
+
+    // LOGIN
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const identifier = document.getElementById("identifier").value.trim();
+      const password   = document.getElementById("password").value;
+      if (!identifier || !password) return alert("Completa todos los campos");
+
+      try {
+        const res = await fetch(`${API}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ emailOrPhone: identifier, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.error || 'Credenciales inválidas');
+
+        localStorage.setItem('token', data.token);
+        alert('Inicio de sesión exitoso');
+        window.location.href = './panel.html';
+      } catch (err) {
+        console.error(err);
+        alert('No se pudo conectar con el servidor');
+      }
+    });
+
+    // REGISTRO (prompt simple)
+    document.getElementById("openRegister").addEventListener("click", async (e) => {
+      e.preventDefault();
+      const email = prompt('Correo:'); if (!email) return alert('Registro cancelado');
+      const password = prompt('Contraseña:'); if (!password) return alert('Registro cancelado');
+      const full_name = prompt('Nombre (opcional):') || '';
+
+      try {
+        const res = await fetch(`${API}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, full_name })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.error || 'No se pudo registrar');
+        alert('Usuario creado. Ahora inicia sesión.');
+      } catch (err) {
+        console.error(err);
+        alert('Error al registrar usuario');
+      }
+    });
+
+    // RECUPERAR CONTRASEÑA (prompt simple)
+    document.getElementById("forgotPass").addEventListener("click", async (e) => {
+      e.preventDefault();
+      const email = prompt("Introduce tu correo para recuperar la contraseña:");
+      if (!email) return alert('Operación cancelada');
+      // Aquí podrías llamar a tu API para enviar email de recuperación
+      try {
+        // ejemplo: await fetch(`${API}/auth/forgot`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ email }) });
+        alert(`Si el correo ${email} existe en nuestro sistema, recibirás un enlace para restablecer la contraseña.`);
+      } catch (err) {
+        console.error(err);
+        alert('No se pudo procesar la solicitud');
+      }
+    });
+
+    // BOTONES "Ver más" en proyectos y noticias (ejemplo: muestran alerta o pueden abrir modal/página)
+    document.querySelectorAll('.project-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const title = e.currentTarget.dataset.title || 'Proyecto';
+        alert(`${title} — Aquí puedes abrir más información (modal o página dedicada).`);
+      });
+    });
+
+    document.querySelectorAll('.news-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const title = e.currentTarget.dataset.title || 'Noticia';
+        alert(`${title} — Aquí puedes mostrar la noticia completa (modal o página).`);
+      });
+    });
+
+    // CONTACTO - ejemplo de envío local (simulado)
+    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('contact-name').value.trim();
+      const email = document.getElementById('contact-email').value.trim();
+      const msg = document.getElementById('contact-msg').value.trim();
+      if (!name || !email || !msg) return alert('Completa todos los campos');
+
+      try {
+        // aquí podrías enviar a tu API: await fetch(`${API}/contact`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name, email, msg }) })
+        alert('Mensaje enviado. Gracias por contactarnos.');
+        document.getElementById('contactForm').reset();
+      } catch (err) {
+        console.error(err);
+        alert('No se pudo enviar el mensaje');
+      }
+    });
+
+    // Registrar Service Worker (opcional)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker?.register('/service-worker.js')
+          .then(() => console.log('Service Worker registrado'))
+          .catch(err => console.error('Error al registrar SW:', err));
+      });
+    }
+  </script>
+</body>
+</html>

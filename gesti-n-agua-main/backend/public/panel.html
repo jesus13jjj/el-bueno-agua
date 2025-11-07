@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Panel – AguaComunidad</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0ea5e9">
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192">
+
+  <!-- ✅ CORREGIDO: usar ruta relativa para el CSS -->
+  <link rel="stylesheet" href="index.css">
+  
+  <style>
+    /* --- estilos del dashboard --- */
+    body{background:#f5f7fa}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+    .kpi{background:#fff;border-radius:12px;padding:14px;border:1px solid #e6edf5}
+    .kpi h4{margin:0 0 6px 0;color:#64748b;font-size:14px}
+    .kpi .num{font-size:28px;font-weight:800}
+    .kpi small{color:#64748b}
+
+    .board{display:grid;grid-template-columns:1.4fr .8fr;gap:16px}
+    @media (max-width: 1000px){ .board{grid-template-columns:1fr} }
+
+    .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+    .container{max-width:1040px;margin:0 auto;padding:20px}
+    .nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+    .brand{color:#0ea5e9;text-decoration:none;font-weight:700}
+    .muted{color:#666}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-left:8px}
+    .badge.admin{background:#fdecea;color:#b71c1c}
+    .badge.miembro{background:#e8f4fd;color:#0d47a1}
+    .badge.moderador{background:#fff7ed;color:#a24d00}
+    .btn{padding:10px 14px;border:none;border-radius:8px;background:#0288d1;color:#fff;cursor:pointer}
+    .btn.secondary{background:#e53935}
+    .tabs button{padding:6px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
+    .tabs button.active{background:#0ea5e9;color:#fff;border-color:#0ea5e9}
+    pre{background:#0b1020;color:#e6f1ff;padding:12px;border-radius:8px;overflow:auto}
+
+    canvas{width:100%;height:280px;max-height:280px}
+
+    .list{list-style:none;padding:0;margin:0}
+    .list li{padding:10px;border-bottom:1px dashed #e6edf5;display:flex;justify-content:space-between;gap:12px}
+    .pill{padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+    .pill.warn{background:#fff7ed;color:#a24d00}
+    .pill.danger{background:#fdecea;color:#b71c1c}
+    .pill.ok{background:#e8f4fd;color:#0d47a1}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #e6edf5;text-align:left;font-size:14px}
+    th{font-weight:800;color:#475569}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <div><a class="brand" href="info.html">AguaComunidad</a></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span id="userBadge" class="badge">...</span>
+        <button class="btn secondary" id="logout">Cerrar sesión</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:.2em 0">Panel de AguaComunidad</h2>
+          <div id="subtitle" class="muted">Sesión actual</div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Periodo">
+          <button class="tab active" data-range="day">Hoy</button>
+          <button class="tab" data-range="week">Semana</button>
+          <button class="tab" data-range="month">Mes</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpis">
+        <div class="kpi"><h4>Consumo de hoy</h4><div class="num" id="kpi-today">-- L</div><small id="kpi-today-sub">Actualizando...</small></div>
+        <div class="kpi"><h4>Promedio semanal</h4><div class="num" id="kpi-week">-- L/día</div><small id="kpi-week-sub">Actualizando...</small></div>
+        <div class="kpi"><h4>Alertas activas</h4><div class="num" id="kpi-alerts">--</div><small id="kpi-alerts-sub">Actualizando...</small></div>
+      </div>
+
+      <!-- Contenido principal -->
+      <div class="board">
+        <div class="card">
+          <h3 style="margin:0 0 6px 0">Gráfica de consumo</h3>
+          <canvas id="chart"></canvas>
+          <small class="muted">Litros por periodo seleccionado</small>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 6px 0">Alertas recientes</h3>
+          <ul class="list" id="alertsList">
+            <li class="muted" style="justify-content:center">Cargando...</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Reportes / Lecturas</h3>
+          <button id="btn-report" class="btn">Reportar incidencia</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Estado</th></tr></thead>
+            <tbody id="reportsTbody">
+              <tr><td colspan="4" class="muted">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <details style="margin-top:10px">
+        <summary>Ver JSON de la sesión</summary>
+        <pre id="info">Cargando usuario...</pre>
+      </details>
+
+      <div id="adminSection" class="card" style="background:#fdecea;color:#7f1d1d;display:none">
+        <h3>🔑 Panel de administración</h3>
+        <p>Acciones para administradores: gestionar usuarios, revisar reportes globales, configuración.</p>
+      </div>
+      <div id="memberSection" class="card" style="background:#e0f7fa;color:#064e3b;display:none">
+        <h3>👤 Área de miembro</h3>
+        <p>Accede a tus incidencias, sensores asignados y participación comunitaria.</p>
+      </div>
+    </div>
+
+    <div class="footer" style="margin:24px 0;color:#666;text-align:center">© 2025 AguaComunidad</div>
+  </div>
+
+  <script>
+    // ✅ si backend corre en localhost:3000, colócalo aquí
+    const API = 'http://localhost:3000';
+    const token = localStorage.getItem('token');
+
+    const $  = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    function pill(status){
+      if(status==='crítica') return '<span class="pill danger">crítica</span>';
+      if(status==='advertencia') return '<span class="pill warn">advertencia</span>';
+      return '<span class="pill ok">ok</span>';
+    }
+
+    function drawLineChart(canvas, labels, values){
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.clientWidth;
+      const h = canvas.height = 280;
+      ctx.clearRect(0,0,w,h);
+
+      const pad = 28;
+      const max = Math.max(...values, 10);
+      const min = 0;
+      const stepX = (w - pad*2) / (labels.length-1 || 1);
+      const toY   = v => h - pad - (v-min) * (h - pad*2) / (max-min || 1);
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, h-pad); ctx.lineTo(w-pad, h-pad); ctx.stroke();
+
+      ctx.strokeStyle = '#0ea5e9';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      values.forEach((v,i)=>{ const x = pad + i*stepX; const y = toY(v); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+      ctx.stroke();
+
+      ctx.fillStyle = '#0288d1';
+      values.forEach((v,i)=>{ const x = pad + i*stepX; const y = toY(v); ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill(); });
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '12px Arial';
+      const every = Math.ceil(labels.length / 8);
+      labels.forEach((lb,i)=>{ if(i % every) return; const x = pad + i*stepX; ctx.fillText(lb, x-10, h-pad+16); });
+    }
+
+    async function loadSession(){
+      if (!token) { alert('Debes iniciar sesión primero'); location.href='./index.html'; return; }
+      const res = await fetch(`${API}/auth/me`, { headers: { Authorization: 'Bearer '+token }});
+      const data = await res.json();
+      if (data.error){ alert('Sesión inválida o expirada'); localStorage.removeItem('token'); location.href='./index.html'; return; }
+
+      $('#info').textContent = JSON.stringify(data, null, 2);
+      const u = data.user;
+      const chipClass = u.role_name === 'administrador' ? 'admin' : (u.role_name === 'moderador' ? 'moderador' : 'miembro');
+      $('#subtitle').innerHTML = (u.full_name || u.email) + ' <span class="badge '+chipClass+'">' + u.role_name + '</span>';
+      $('#userBadge').className = 'badge '+chipClass; $('#userBadge').textContent = u.role_name;
+
+      if (u.role_name === 'administrador') $('#adminSection').style.display = 'block';
+      else $('#memberSection').style.display = 'block';
+    }
+
+    async function loadDashboard(range='day'){
+      try{
+        const [mRes,aRes,rRes] = await Promise.all([
+          fetch(`${API}/api/metrics?range=${range}`, { headers:{Authorization:'Bearer '+token}}),
+          fetch(`${API}/api/alerts?limit=5`, { headers:{Authorization:'Bearer '+token}}),
+          fetch(`${API}/api/reports?limit=10`, { headers:{Authorization:'Bearer '+token}})
+        ]);
+        if(!mRes.ok || !aRes.ok || !rRes.ok) throw new Error('no api');
+
+        const metrics = await mRes.json();
+        const alerts  = await aRes.json();
+        const reports = await rRes.json();
+
+        renderKPIs(metrics);
+        renderChart(metrics.labels, metrics.series);
+        renderAlerts(alerts);
+        renderReports(reports);
+
+      }catch(_){
+        const mock = {
+          day:   { labels:['06:00','09:00','12:00','15:00','18:00','21:00'], series:[12,18,25,22,15,10], today:102, weekAvg:95, alerts:2 },
+          week:  { labels:['L','M','X','J','V','S','D'], series:[90,110,95,120,105,80,70], today:110, weekAvg:96, alerts:1 },
+          month: { labels:['Sem1','Sem2','Sem3','Sem4'], series:[580,620,540,610], today:108, weekAvg:98, alerts:3 },
+        }[range];
+        renderKPIs({ today:mock.today, weekAvg:mock.weekAvg, alerts:mock.alerts });
+        renderChart(mock.labels, mock.series);
+        renderAlerts([
+          { id:1, title:'Fuga detectada en tanque 2', level:'crítica',   at:'10:24' },
+          { id:2, title:'Consumo elevado zona A',     level:'advertencia',at:'09:10' },
+          { id:3, title:'Calidad OK últimas 24h',     level:'ok',         at:'ayer' },
+        ]);
+        renderReports([
+          { date:'2025-10-21 08:10', type:'Lectura sensor', detail:'Consumo 18 L/h', status:'ok' },
+          { date:'2025-10-21 10:24', type:'Incidencia', detail:'Fuga tanque 2', status:'crítica' },
+          { date:'2025-10-22 12:40', type:'Mantenimiento', detail:'Revisión válvula red B', status:'advertencia' },
+        ]);
+      }
+    }
+
+    function renderKPIs(m){
+      $('#kpi-today').textContent = (m.today ?? '--') + ' L';
+      $('#kpi-week').textContent  = (m.weekAvg ?? '--') + ' L/día';
+      $('#kpi-alerts').textContent= (m.alerts ?? '--');
+      $('#kpi-today-sub').textContent = 'Suma acumulada del periodo';
+      $('#kpi-week-sub').textContent  = 'Promedio últimos 7 días';
+      $('#kpi-alerts-sub').textContent= 'Alertas en las últimas 24 h';
+    }
+    function renderChart(labels, series){ drawLineChart(document.getElementById('chart'), labels, series); }
+    function renderAlerts(items){
+      const ul = document.getElementById('alertsList');
+      ul.innerHTML = (items||[]).map(a => `
+        <li>
+          <div>${a.title}</div>
+          <div>${pill(a.level)} <small class="muted">${a.at||''}</small></div>
+        </li>
+      `).join('') || '<li class="muted" style="justify-content:center">Sin alertas</li>';
+    }
+    function renderReports(rows){
+      const tb = document.getElementById('reportsTbody');
+      tb.innerHTML = (rows||[]).map(r => `
+        <tr>
+          <td>${r.date}</td><td>${r.type}</td><td>${r.detail}</td><td>${r.status ? pill(r.status) : ''}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="muted">Sin registros</td></tr>';
+    }
+
+    document.getElementById('logout').onclick = () => { localStorage.removeItem('token'); location.href='./index.html'; };
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      loadDashboard(b.dataset.range);
+    });
+    document.getElementById('btn-report').onclick = async () => {
+      const detail = prompt('Describe la incidencia (zona, tanque, fuga, etc.):');
+      if(!detail) return;
+      try {
+        const r = await fetch(`${API}/api/reports`, {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+token },
+          body: JSON.stringify({ type:'Incidencia', detail, status:'advertencia' })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error||'error');
+        alert('Incidencia registrada (id '+data.id+').');
+        loadDashboard(document.querySelector('.tab.active').dataset.range);
+      } catch { alert('No se pudo crear el reporte'); }
+    };
+
+    (async () => {
+      await loadSession();
+      await loadDashboard('day');
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
+      }
+    })();
+  </script>
+</body>
+</html>
