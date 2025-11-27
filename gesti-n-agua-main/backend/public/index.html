@@ -11,6 +11,12 @@
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; scroll-behavior: smooth; }
     body { color: #fff; background-color: #002b36; overflow-x: hidden; }
 
+  /* HEADER */
+    header {
+      position: fixed; top: 0; left: 0; width: 100%;
+      background: rgba(0,43,54,0.8); backdrop-filter: blur(8px);
+      padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; z-index: 1000;
+    }
     /* HEADER */
     header {
       position: fixed; top: 0; left: 0; width: 100%;
@@ -72,6 +78,15 @@
     .news-item img { width: 100%; height: 200px; object-fit: cover; }
     .news-item div { padding: 20px; }
 
+  /* MODAL detalles */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:2000;padding:24px}
+  .modal{background:rgba(0,43,54,0.98);max-width:900px;width:100%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.7);overflow:auto;max-height:90vh;border:1px solid rgba(255,255,255,0.03)}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.02)}
+  .modal-body{padding:20px 22px;color:rgba(230,247,251,0.95);line-height:1.6}
+  .modal h3{color:#00c7d8;margin:0}
+  .modal .close-btn{background:transparent;border:none;color:#9eeff4;font-size:1.2rem;cursor:pointer;padding:8px}
+  .show{display:flex}
+
     /* CONTACTO */
     #contacto { background: #01313f; text-align: center; }
     form.contact-form { max-width: 500px; margin: auto; background: rgba(0,43,54,0.8); padding: 30px; border-radius: 16px; }
@@ -87,6 +102,7 @@
   </style>
 </head>
 <body>
+  
   <!-- HEADER -->
   <header>
     <div class="logo">💧 AguaComunidad</div>
@@ -144,21 +160,21 @@
         <img src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80" alt="Río Limpio">
         <h3>💧 Río Limpio</h3>
         <p>Campaña comunitaria para limpiar y proteger el río local, con participación ciudadana.</p>
-        <button class="project-btn" data-title="Río Limpio">Ver más</button>
+        <button class="project-btn" data-id="project-rio">Ver más</button>
       </div>
 
       <div class="card">
         <img src="https://images.unsplash.com/photo-1583508915901-b5f84c1dcde1?auto=format&fit=crop&w=800&q=80" alt="Medidores Inteligentes">
         <h3>📊 Medidores Inteligentes</h3>
         <p>Implementación de sensores IoT para medir el consumo y detectar fugas en tiempo real.</p>
-        <button class="project-btn" data-title="Medidores Inteligentes">Detalles</button>
+        <button class="project-btn" data-id="project-medidores">Detalles</button>
       </div>
 
       <div class="card">
         <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=80" alt="Escuelas Verdes">
         <h3>🌱 Escuelas Verdes</h3>
         <p>Programa educativo para enseñar a estudiantes sobre el uso responsable del agua.</p>
-        <button class="project-btn" data-title="Escuelas Verdes">Leer más</button>
+        <button class="project-btn" data-id="project-escuelas">Leer más</button>
       </div>
     </div>
 
@@ -173,7 +189,7 @@
         <div>
           <h3>Planta de tratamiento inaugurada</h3>
           <p>La nueva planta de tratamiento de agua beneficiará a más de 5,000 hogares.</p>
-          <button class="news-btn" data-title="Planta de tratamiento inaugurada">Leer más</button>
+          <button class="news-btn" data-id="news-planta">Leer más</button>
         </div>
       </div>
 
@@ -182,7 +198,7 @@
         <div>
           <h3>Reducción del consumo en 15%</h3>
           <p>Gracias a las campañas de concientización, la comunidad logró reducir el gasto de agua.</p>
-          <button class="news-btn" data-title="Reducción del consumo en 15%">Ver noticia</button>
+          <button class="news-btn" data-id="news-reduccion">Ver noticia</button>
         </div>
       </div>
     </div>
@@ -202,6 +218,19 @@
   <footer>
     <p>© 2025 AguaComunidad — Todos los derechos reservados</p>
   </footer>
+
+  <!-- Modal de detalles -->
+  <div id="detailModal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document">
+      <div class="modal-header">
+        <h3 id="modalTitle">Título</h3>
+        <button class="close-btn" id="closeModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <p>Contenido...</p>
+      </div>
+    </div>
+  </div>
 
   <script>
     // API base (ajusta si tu backend está en otra URL)
@@ -232,57 +261,190 @@
       }
     });
 
-    // REGISTRO (prompt simple)
-    document.getElementById("openRegister").addEventListener("click", async (e) => {
-      e.preventDefault();
-      const email = prompt('Correo:'); if (!email) return alert('Registro cancelado');
-      const password = prompt('Contraseña:'); if (!password) return alert('Registro cancelado');
-      const full_name = prompt('Nombre (opcional):') || '';
+    // REGISTRO - abrir modal
+    const openRegisterLink = document.getElementById('openRegister');
+    const registerModal = document.createElement('div');
+    registerModal.className = 'modal-overlay';
+    registerModal.id = 'registerModal';
+    registerModal.setAttribute('aria-hidden','true');
+    registerModal.innerHTML = `
+      <div class="modal" role="document">
+        <div class="modal-header">
+          <h3>Registro de usuario</h3>
+          <button class="close-btn" data-close aria-label="Cerrar">✕</button>
+        </div>
+        <div class="modal-body">
+          <form id="registerForm">
+            <label for="reg-email">Correo</label>
+            <input id="reg-email" type="email" required placeholder="tucorreo@ejemplo.com">
+            <label for="reg-password">Contraseña</label>
+            <input id="reg-password" type="password" required placeholder="Mínimo 8 caracteres">
+            <label for="reg-name">Nombre (opcional)</label>
+            <input id="reg-name" type="text" placeholder="Tu nombre">
+            <div style="display:flex;gap:10px;margin-top:14px;">
+              <button type="submit" class="btn">Registrarse</button>
+              <button type="button" class="btn secondary" data-close>Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(registerModal);
 
-      try {
-        const res = await fetch(`${API}/auth/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password, full_name })
-        });
+    function openRegisterModal(){ registerModal.classList.add('show'); registerModal.setAttribute('aria-hidden','false'); document.getElementById('reg-email').focus(); }
+    function closeRegisterModal(){ registerModal.classList.remove('show'); registerModal.setAttribute('aria-hidden','true'); }
+    openRegisterLink.addEventListener('click', (e)=>{ e.preventDefault(); openRegisterModal(); });
+    registerModal.addEventListener('click', (e)=>{ if (e.target === registerModal || e.target.dataset.close !== undefined) closeRegisterModal(); });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const full_name = document.getElementById('reg-name').value.trim();
+      if (!email || !password) return alert('Completa correo y contraseña');
+      try{
+        const res = await fetch(`${API}/auth/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, password, full_name }) });
         const data = await res.json();
         if (!res.ok) return alert(data.error || 'No se pudo registrar');
         alert('Usuario creado. Ahora inicia sesión.');
-      } catch (err) {
-        console.error(err);
-        alert('Error al registrar usuario');
-      }
+        closeRegisterModal();
+      }catch(err){ console.error(err); alert('Error al registrar usuario'); }
     });
 
-    // RECUPERAR CONTRASEÑA (prompt simple)
-    document.getElementById("forgotPass").addEventListener("click", async (e) => {
+    // RECUPERAR CONTRASEÑA - modal
+    const forgotLink = document.getElementById('forgotPass');
+    const forgotModal = document.createElement('div');
+    forgotModal.className = 'modal-overlay';
+    forgotModal.id = 'forgotModal';
+    forgotModal.setAttribute('aria-hidden','true');
+    forgotModal.innerHTML = `
+      <div class="modal" role="document">
+        <div class="modal-header">
+          <h3>Recuperar contraseña</h3>
+          <button class="close-btn" data-close aria-label="Cerrar">✕</button>
+        </div>
+        <div class="modal-body">
+          <form id="forgotForm">
+            <label for="forgot-email">Introduce tu correo</label>
+            <input id="forgot-email" type="email" required placeholder="tucorreo@ejemplo.com">
+            <div style="display:flex;gap:10px;margin-top:14px;">
+              <button type="submit" class="btn">Enviar enlace</button>
+              <button type="button" class="btn secondary" data-close>Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(forgotModal);
+    function openForgot(){ forgotModal.classList.add('show'); forgotModal.setAttribute('aria-hidden','false'); document.getElementById('forgot-email').focus(); }
+    function closeForgot(){ forgotModal.classList.remove('show'); forgotModal.setAttribute('aria-hidden','true'); }
+    forgotLink.addEventListener('click', (e)=>{ e.preventDefault(); openForgot(); });
+    forgotModal.addEventListener('click', (e)=>{ if (e.target === forgotModal || e.target.dataset.close !== undefined) closeForgot(); });
+
+    document.getElementById('forgotForm').addEventListener('submit', async (e)=>{
       e.preventDefault();
-      const email = prompt("Introduce tu correo para recuperar la contraseña:");
-      if (!email) return alert('Operación cancelada');
-      // Aquí podrías llamar a tu API para enviar email de recuperación
-      try {
-        // ejemplo: await fetch(`${API}/auth/forgot`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ email }) });
+      const email = document.getElementById('forgot-email').value.trim();
+      if (!email) return alert('Introduce un correo válido');
+      try{
+        // ejemplo de llamada al backend
+        // await fetch(`${API}/auth/forgot`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email }) });
         alert(`Si el correo ${email} existe en nuestro sistema, recibirás un enlace para restablecer la contraseña.`);
-      } catch (err) {
-        console.error(err);
-        alert('No se pudo procesar la solicitud');
+        closeForgot();
+      }catch(err){ console.error(err); alert('No se pudo procesar la solicitud'); }
+    });
+
+    // Contenido detallado para proyectos y noticias
+    const DETAILS = {
+      'project-rio': {
+        title: 'Río Limpio — Campaña comunitaria',
+        html: `
+          <p>La iniciativa "Río Limpio" tiene como objetivo principal recuperar la calidad del cauce mediante jornadas de limpieza, instalación de señalización y educación ambiental. El proyecto incluye:</p>
+          <ul>
+            <li>Jornadas mensuales de limpieza con voluntarios.</li>
+            <li>Instalación de puntos de recolección y contenedores cerca del río.</li>
+            <li>Monitoreo de la calidad del agua con sensores básicos y muestreos periódicos.</li>
+            <li>Programas educativos para escuelas y vecinos.</li>
+          </ul>
+          <p>Resultados esperados: reducción de residuos en el cauce, mejora de la biodiversidad local y mayor concienciación ciudadana.</p>
+        `
+      },
+      'project-medidores': {
+        title: 'Medidores Inteligentes — IoT para detección de fugas',
+        html: `
+          <p>Este proyecto instala medidores inteligentes en puntos clave para medir consumo y detectar anomalías que puedan indicar fugas o fraudes.</p>
+          <p>Componentes:</p>
+          <ol>
+            <li>Sensores de flujo conectados por NB-IoT/LoRa.</li>
+            <li>Plataforma central que ingiere los datos y genera alertas automáticas.</li>
+            <li>Panel para usuarios y administradores con gráficos de consumo y notificaciones.</li>
+          </ol>
+          <p>Beneficios: detección temprana de fugas, ahorro de agua y mejora en la facturación.</p>
+        `
+      },
+      'project-escuelas': {
+        title: 'Escuelas Verdes — Educación y responsabilidad',
+        html: `
+          <p>"Escuelas Verdes" es un programa educativo que integra actividades prácticas para enseñar el uso responsable del agua:</p>
+          <ul>
+            <li>Talleres con experimentos sobre ciclo del agua.</li>
+            <li>Proyectos escolares para reducir consumo (huertos, reuso de aguas grises).</li>
+            <li>Concursos y ferias ambientales para incentivar participación.</li>
+          </ul>
+          <p>El enfoque es práctico y colaborativo, involucrando docentes, estudiantes y familias.</p>
+        `
+      },
+      'news-planta': {
+        title: 'Planta de tratamiento inaugurada',
+        html: `
+          <p>La nueva planta de tratamiento cuenta con tecnología de proceso secundario y sistemas de desinfección que permitirán mejorar la calidad del agua devuelta al medio y aumentar la disponibilidad para uso humano y riego.</p>
+          <p>Capacidad: 5,000 m3/día. Impacto estimado: beneficiará a más de 5,000 hogares en la región, reducirá descargas contaminantes y permitirá la reutilización segura.</p>
+        `
+      },
+      'news-reduccion': {
+        title: 'Reducción del consumo en 15%',
+        html: `
+          <p>Gracias a campañas de concientización y programas de eficiencia, la comunidad logró una reducción promedio del 15% en consumo residencial.</p>
+          <p>Medidas implementadas: instalación de aireadores, reparación de fugas domiciliarias y talleres de uso eficiente.</p>
+        `
       }
-    });
+    };
 
-    // BOTONES "Ver más" en proyectos y noticias (ejemplo: muestran alerta o pueden abrir modal/página)
-    document.querySelectorAll('.project-btn').forEach(btn => {
+    // Modal
+    const modal = document.getElementById('detailModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const closeModalBtn = document.getElementById('closeModal');
+
+    function openModal(id){
+      const d = DETAILS[id];
+      if (!d) return;
+      modalTitle.textContent = d.title;
+      modalBody.innerHTML = d.html;
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden','false');
+      // set focus
+      closeModalBtn.focus();
+    }
+
+    function closeModal(){
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden','true');
+      modalTitle.textContent = '';
+      modalBody.innerHTML = '';
+    }
+
+    // Botones de proyectos y noticias
+    document.querySelectorAll('.project-btn, .news-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
-        const title = e.currentTarget.dataset.title || 'Proyecto';
-        alert(`${title} — Aquí puedes abrir más información (modal o página dedicada).`);
+        const id = e.currentTarget.dataset.id;
+        if (id) openModal(id);
       });
     });
 
-    document.querySelectorAll('.news-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const title = e.currentTarget.dataset.title || 'Noticia';
-        alert(`${title} — Aquí puedes mostrar la noticia completa (modal o página).`);
-      });
-    });
+    // Cerrar modal
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
 
     // CONTACTO - ejemplo de envío local (simulado)
     document.getElementById('contactForm').addEventListener('submit', async (e) => {

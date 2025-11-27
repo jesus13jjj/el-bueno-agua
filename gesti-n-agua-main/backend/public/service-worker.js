@@ -15,14 +15,23 @@ const APP_SHELL = [
 ];
 
 // -----------------------------
-// 🧩 INSTALL EVENT: precargar recursos
+// 🧩 INSTALL EVENT: precargar recursos con manejo de errores
 // -----------------------------
 self.addEventListener('install', (event) => {
   console.log('[SW] Instalando y precacheando...');
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(APP_SHELL))
+    caches.open(CACHE).then(async (cache) => {
+      for (const url of APP_SHELL) {
+        try {
+          await cache.add(url);
+          console.log(`[SW] Cacheado: ${url}`);
+        } catch (err) {
+          console.warn(`[SW] No se pudo cachear ${url}:`, err);
+        }
+      }
+    })
   );
-  self.skipWaiting(); // activa al instante
+  self.skipWaiting();
 });
 
 // -----------------------------
@@ -85,7 +94,7 @@ self.addEventListener('fetch', (event) => {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy));
           return res;
-        })
+        }).catch(() => hit)
       )
     );
     return;
